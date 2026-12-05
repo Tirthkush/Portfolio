@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#050706">
+<meta name="description" content="Tirth Kushwaha — Electronics &amp; Telecommunication student working across embedded systems, electronics hardware, PCB design and robotics.">
+<title>Tirth Kushwaha — Embedded Hardware &amp; Robotics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#050706;--bg2:#080b09;--panel:#0d1210;--panel2:#111814;
+  --ink:#eef4ea;--muted:#9aa89d;--dim:#5f6d63;
+  --line:rgba(202,232,208,.13);--line2:rgba(202,232,208,.24);
+  --acid:#c8f169;--acid2:#a9d94d;--orange:#ff875e;--blue:#90c8ff;--violet:#b79bff;
+  --mono:'DM Mono',monospace;--display:'Space Grotesk',sans-serif;--body:'Manrope',sans-serif;
+  --max:1280px;
+  --ease:cubic-bezier(.16,1,.3,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+body.locked{overflow:hidden}
+a{color:inherit}
+button{font:inherit;color:inherit;background:none;border:0}
+::selection{background:var(--acid);color:#0b1207}
+.wrap{width:min(var(--max),calc(100% - 80px));margin-inline:auto;position:relative}
+
+/* ---------- global atmosphere ---------- */
+#gl{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block}
+.atmos{position:fixed;inset:0;z-index:0;pointer-events:none}
+.atmos:before{content:"";position:absolute;inset:0;background:
+  radial-gradient(ellipse 60% 45% at 78% 12%,rgba(200,241,105,.10),transparent 62%),
+  radial-gradient(ellipse 55% 45% at 12% 72%,rgba(144,200,255,.075),transparent 60%),
+  radial-gradient(ellipse 45% 40% at 60% 96%,rgba(255,135,94,.06),transparent 65%)}
+.scan{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:.16;mix-blend-mode:overlay;
+  background:repeating-linear-gradient(to bottom,rgba(255,255,255,.055) 0 1px,transparent 1px 3px)}
+.noise{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:.05;mix-blend-mode:screen;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/></filter><rect width='140' height='140' filter='url(%23n)' opacity='.55'/></svg>")}
+main{position:relative;z-index:2}
+section{position:relative}
+
+/* ---------- loader ---------- */
+#boot{position:fixed;inset:0;z-index:900;background:#040605;display:grid;place-items:center;transition:opacity .8s var(--ease),visibility .8s}
+#boot.gone{opacity:0;visibility:hidden}
+.boot-inner{text-align:center}
+.boot-name{font:700 clamp(30px,6vw,64px)/1 var(--display);letter-spacing:-.06em;text-transform:uppercase}
+.boot-name b{color:var(--acid)}
+.boot-bar{width:min(320px,70vw);height:2px;background:rgba(255,255,255,.1);margin:24px auto 12px;overflow:hidden}
+.boot-bar i{display:block;height:100%;width:0;background:var(--acid);box-shadow:0 0 18px var(--acid)}
+.boot-meta{display:flex;justify-content:space-between;width:min(320px,70vw);margin:0 auto;font:10px var(--mono);letter-spacing:.18em;color:var(--dim);text-transform:uppercase}
+
+/* ---------- cursor ---------- */
+.cur,.cur-ring{position:fixed;left:0;top:0;pointer-events:none;z-index:800;border-radius:50%;transform:translate(-50%,-50%);opacity:0;mix-blend-mode:screen}
+.cur{width:6px;height:6px;background:var(--acid);box-shadow:0 0 14px var(--acid)}
+.cur-ring{width:34px;height:34px;border:1px solid rgba(200,241,105,.5);transition:width .3s var(--ease),height .3s var(--ease),background .3s,border-color .3s}
+.cur-ring.big{width:70px;height:70px;background:rgba(200,241,105,.09);border-color:rgba(200,241,105,.75)}
+@media(hover:none),(pointer:coarse){.cur,.cur-ring{display:none}}
+
+/* ---------- progress ---------- */
+.progress{position:fixed;left:0;top:0;height:2px;width:0;z-index:850;background:linear-gradient(90deg,var(--acid),var(--blue),var(--orange));box-shadow:0 0 20px rgba(200,241,105,.55)}
+
+/* ---------- nav ---------- */
+.nav{position:fixed;inset:0 0 auto;z-index:500;height:82px;display:flex;align-items:center;transition:height .4s var(--ease),background .4s,border-color .4s;border-bottom:1px solid transparent}
+.nav.scrolled{height:68px;background:rgba(5,7,6,.72);backdrop-filter:blur(20px) saturate(1.3);border-color:var(--line)}
+.nav-inner{display:flex;align-items:center;justify-content:space-between;width:100%}
+.brand{display:flex;align-items:center;gap:11px;text-decoration:none;font:700 20px var(--display);letter-spacing:-.05em}
+.brand u{display:grid;place-items:center;width:30px;height:30px;border:1px solid var(--line2);text-decoration:none;font-size:11px;color:var(--acid);background:rgba(200,241,105,.06);box-shadow:inset 0 0 18px rgba(200,241,105,.12)}
+.brand b{color:var(--acid)}
+.nav-links{display:flex;gap:6px;list-style:none}
+.nav-links a{position:relative;display:block;padding:9px 13px;font:10px var(--mono);text-transform:uppercase;letter-spacing:.13em;text-decoration:none;color:var(--muted);transition:color .25s}
+.nav-links a:after{content:"";position:absolute;left:13px;right:13px;bottom:4px;height:1px;background:var(--acid);transform:scaleX(0);transform-origin:left;transition:transform .35s var(--ease)}
+.nav-links a:hover,.nav-links a.active{color:var(--acid)}
+.nav-links a:hover:after,.nav-links a.active:after{transform:scaleX(1)}
+.nav-right{display:flex;align-items:center;gap:16px}
+.nav-status{display:flex;align-items:center;gap:9px;font:10px var(--mono);letter-spacing:.1em;color:var(--muted);text-transform:uppercase;border:1px solid var(--line);padding:9px 12px;background:rgba(255,255,255,.02)}
+.nav-status i{width:6px;height:6px;border-radius:50%;background:var(--acid);box-shadow:0 0 0 0 rgba(200,241,105,.6);animation:pulse 2.4s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(200,241,105,.55)}70%{box-shadow:0 0 0 9px rgba(200,241,105,0)}100%{box-shadow:0 0 0 0 rgba(200,241,105,0)}}
+.menu-btn{display:none;border:1px solid var(--line2);padding:10px 13px;font:10px var(--mono);letter-spacing:.13em;cursor:pointer;transition:.25s}
+.menu-btn:hover{border-color:var(--acid);color:var(--acid)}
+.menu{position:fixed;inset:0;z-index:600;background:rgba(4,6,5,.96);backdrop-filter:blur(24px);display:grid;align-content:center;gap:6px;padding:0 9vw;opacity:0;visibility:hidden;transition:opacity .4s var(--ease),visibility .4s}
+.menu.open{opacity:1;visibility:visible}
+.menu a{font:600 clamp(30px,8vw,52px)/1.15 var(--display);letter-spacing:-.05em;text-decoration:none;opacity:0;transform:translateY(24px);transition:.6s var(--ease)}
+.menu.open a{opacity:1;transform:none}
+.menu a:hover{color:var(--acid)}
+.menu a small{font:10px var(--mono);color:var(--acid);margin-right:14px;vertical-align:super;letter-spacing:.1em}
+.menu-close{position:absolute;top:26px;right:26px;border:1px solid var(--line2);padding:10px 14px;font:10px var(--mono);letter-spacing:.12em;cursor:pointer}
+
+/* ---------- typography ---------- */
+.eyebrow{display:inline-flex;align-items:center;gap:12px;font:10px var(--mono);letter-spacing:.24em;text-transform:uppercase;color:var(--acid)}
+.eyebrow:before{content:"";width:34px;height:1px;background:var(--acid);box-shadow:0 0 12px var(--acid)}
+.section{padding:130px 0;border-top:1px solid var(--line)}
+.section-head{display:grid;grid-template-columns:1.35fr .65fr;gap:48px;align-items:end;margin-bottom:64px;position:relative}
+.section-head h2{font:600 clamp(34px,5.2vw,68px)/.98 var(--display);letter-spacing:-.055em;margin-top:20px}
+.section-head p{max-width:330px;color:var(--muted);font-size:13.5px;line-height:1.85}
+.accent{color:var(--acid)}
+.outline{color:transparent;-webkit-text-stroke:1px rgba(238,244,234,.45)}
+.ghost-num{position:absolute;right:-2%;top:-120px;font:700 clamp(160px,26vw,380px)/.8 var(--display);letter-spacing:-.06em;color:transparent;-webkit-text-stroke:1px rgba(200,241,105,.14);pointer-events:none;user-select:none;z-index:0;will-change:transform}
+
+/* ---------- hero ---------- */
+.hero{min-height:100svh;display:flex;align-items:center;padding:140px 0 80px;overflow:hidden;position:relative}
+.hero:after{content:"";position:absolute;inset:auto 0 0;height:1px;background:linear-gradient(90deg,transparent,var(--line2),transparent)}
+.hero-grid{display:grid;grid-template-columns:1.08fr .92fr;gap:40px;align-items:center;position:relative;z-index:2}
+.hero-kicker{display:inline-flex;align-items:center;gap:10px;padding:9px 13px;border:1px solid rgba(200,241,105,.28);background:rgba(200,241,105,.045);color:var(--acid);font:10px var(--mono);letter-spacing:.16em;text-transform:uppercase;margin-bottom:30px;backdrop-filter:blur(6px)}
+.hero-kicker span{color:var(--dim)}
+.hero h1{font:700 clamp(52px,8.6vw,124px)/.84 var(--display);letter-spacing:-.075em;text-transform:uppercase;perspective:900px}
+.hero h1 .line{display:block;white-space:nowrap}
+.hero h1 .line.two{padding-left:min(9vw,110px);color:var(--acid)}
+.hero h1 .ch{display:inline-block;will-change:transform;transform-style:preserve-3d;transition:transform .35s var(--ease),color .3s,text-shadow .3s,opacity .6s var(--ease)}
+.hero h1 .ch:hover{color:#fff;text-shadow:0 0 26px rgba(200,241,105,.85)}
+.hero h1.glitch .line.one{animation:shift 6s infinite}
+@keyframes shift{0%,88%,100%{transform:none}90%{transform:translate(-3px,2px) skewX(-4deg)}92%{transform:translate(3px,-2px)}94%{transform:none}}
+.hero-role{display:flex;flex-wrap:wrap;gap:10px;font:10.5px var(--mono);text-transform:uppercase;letter-spacing:.2em;color:var(--muted);margin:32px 0 20px}
+.hero-role span{color:var(--orange)}
+.hero-copy{font-size:15px;line-height:1.9;color:#c2ccc3;max-width:520px}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:38px}
+.btn{position:relative;display:inline-flex;align-items:center;gap:11px;padding:15px 21px;text-decoration:none;font:10px var(--mono);text-transform:uppercase;letter-spacing:.14em;overflow:hidden;transition:transform .35s var(--ease),color .3s,border-color .3s;isolation:isolate}
+.btn:before{content:"";position:absolute;inset:0;z-index:-1;background:var(--acid);transform:translateY(101%);transition:transform .45s var(--ease)}
+.btn:hover:before{transform:none}
+.btn:hover{color:#0a1206}
+.btn-primary{background:var(--acid);color:#0a1206;border:1px solid var(--acid);font-weight:500}
+.btn-primary:before{background:#e6ff9f}
+.btn-ghost{border:1px solid var(--line2);color:var(--ink)}
+.btn span{transition:transform .35s var(--ease)}
+.btn:hover span{transform:translate(3px,-3px)}
+.hero-foot{margin-top:52px;display:flex;flex-wrap:wrap;gap:10px 24px;font:9.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.hero-foot b{color:var(--muted);font-weight:400}
+.hero-foot i{width:4px;height:4px;background:var(--acid);display:inline-block;border-radius:50%;margin-right:8px;vertical-align:middle}
+
+/* hero 3d chip */
+.stage{position:relative;height:min(600px,64vw);min-height:420px;perspective:1400px;display:grid;place-items:center}
+.stage:before{content:"";position:absolute;width:78%;aspect-ratio:1;border-radius:50%;border:1px solid rgba(200,241,105,.14);box-shadow:0 0 120px rgba(200,241,105,.07),inset 0 0 90px rgba(200,241,105,.045)}
+.stage:after{content:"";position:absolute;inset:14% 6%;background-image:radial-gradient(rgba(200,241,105,.35) 1px,transparent 1px);background-size:22px 22px;mask-image:radial-gradient(ellipse,black,transparent 70%);-webkit-mask-image:radial-gradient(ellipse,black,transparent 70%);opacity:.3}
+.chip-wrap{position:relative;width:250px;height:250px;transform-style:preserve-3d;will-change:transform}
+.chip{position:absolute;inset:0;transform-style:preserve-3d}
+.chip-face{position:absolute;inset:0;border:1px solid rgba(200,241,105,.4);background:
+  linear-gradient(135deg,rgba(200,241,105,.10),rgba(10,16,12,.94) 45%,rgba(144,200,255,.07));backdrop-filter:blur(4px);
+  box-shadow:inset 0 0 46px rgba(200,241,105,.10),0 0 40px rgba(0,0,0,.5);overflow:hidden}
+.chip-face:before{content:"";position:absolute;inset:0;background:
+  repeating-linear-gradient(90deg,rgba(200,241,105,.30) 0 1px,transparent 1px 26px),
+  repeating-linear-gradient(0deg,rgba(144,200,255,.20) 0 1px,transparent 1px 26px);opacity:.4;mask-image:radial-gradient(circle at 50% 50%,black,transparent 78%);-webkit-mask-image:radial-gradient(circle at 50% 50%,black,transparent 78%)}
+.chip-face.f0{transform:translateZ(125px)}
+.chip-face.f1{transform:rotateY(180deg) translateZ(125px)}
+.chip-face.f2{transform:rotateY(-90deg) translateZ(125px);background:linear-gradient(135deg,rgba(144,200,255,.10),rgba(8,12,10,.96));border-color:rgba(144,200,255,.28)}
+.chip-face.f3{transform:rotateY(90deg) translateZ(125px);background:linear-gradient(135deg,rgba(144,200,255,.10),rgba(8,12,10,.96));border-color:rgba(144,200,255,.28)}
+.chip-face.f4{transform:rotateX(90deg) translateZ(125px);background:rgba(10,16,12,.97);border-color:rgba(255,135,94,.32)}
+.chip-face.f5{transform:rotateX(-90deg) translateZ(125px);background:rgba(10,16,12,.97);border-color:rgba(255,135,94,.32)}
+.chip-lab{position:absolute;z-index:3;font:8px var(--mono);letter-spacing:.16em;color:var(--acid);text-transform:uppercase;text-shadow:0 0 10px rgba(0,0,0,.9)}
+.chip-lab.tl{top:12px;left:13px}
+.chip-lab.tr{top:12px;right:13px;color:var(--muted)}
+.chip-lab.bl{bottom:12px;left:13px;color:var(--blue)}
+.chip-lab.br{bottom:12px;right:13px;color:var(--orange)}
+.chip-core{position:absolute;left:50%;top:50%;width:118px;height:118px;transform:translate(-50%,-50%);border:1px solid rgba(200,241,105,.65);display:grid;place-items:center;background:radial-gradient(circle,rgba(200,241,105,.20),rgba(6,10,8,.9));box-shadow:0 0 34px rgba(200,241,105,.28),inset 0 0 22px rgba(200,241,105,.18);overflow:hidden}
+.chip-core b{font:600 11px var(--display);letter-spacing:.06em;color:#eaffc0;text-align:center;line-height:1.35;z-index:2}
+.chip-core:after{content:"";position:absolute;left:0;right:0;height:34%;background:linear-gradient(180deg,transparent,rgba(200,241,105,.30),transparent);animation:sweep 3.4s linear infinite}
+@keyframes sweep{0%{transform:translateY(-140%)}100%{transform:translateY(320%)}}
+.pads{position:absolute;inset:0}
+.pads i{position:absolute;width:7px;height:7px;background:rgba(200,241,105,.85);box-shadow:0 0 10px rgba(200,241,105,.8)}
+.pads i:nth-child(1){top:52px;left:14px}.pads i:nth-child(2){top:52px;right:14px}
+.pads i:nth-child(3){bottom:52px;left:14px}.pads i:nth-child(4){bottom:52px;right:14px}
+.pads i:nth-child(5){top:16px;left:52px;background:rgba(144,200,255,.8);box-shadow:0 0 10px rgba(144,200,255,.8)}
+.pads i:nth-child(6){bottom:16px;right:52px;background:rgba(255,135,94,.85);box-shadow:0 0 10px rgba(255,135,94,.8)}
+.gyro{position:absolute;width:360px;height:360px;border:1px solid rgba(144,200,255,.28);border-radius:50%;transform-style:preserve-3d;pointer-events:none}
+.gyro.g1{transform:rotateX(74deg) rotateZ(0deg);border-color:rgba(200,241,105,.32);animation:gy 14s linear infinite}
+.gyro.g2{width:430px;height:430px;transform:rotateY(72deg) rotateX(12deg);border-color:rgba(144,200,255,.24);animation:gy2 19s linear infinite}
+.gyro.g3{width:300px;height:300px;transform:rotateX(20deg) rotateY(60deg);border-color:rgba(255,135,94,.22);animation:gy 11s linear infinite reverse}
+@keyframes gy{to{transform:rotateX(74deg) rotateZ(360deg)}}
+@keyframes gy2{to{transform:rotateY(72deg) rotateX(372deg)}}
+.stage-tag{position:absolute;font:9px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);background:rgba(6,10,8,.7);backdrop-filter:blur(8px);padding:9px 11px;z-index:4;animation:float 6s ease-in-out infinite}
+.stage-tag strong{color:var(--acid);font-weight:400}
+.stage-tag.a{top:6%;right:0}
+.stage-tag.b{bottom:8%;left:0;animation-delay:-2s}
+.stage-tag.c{bottom:34%;right:2%;animation-delay:-4s}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-11px)}}
+.cross{position:absolute;width:16px;height:16px;opacity:.5}
+.cross:before,.cross:after{content:"";position:absolute;background:var(--acid)}
+.cross:before{width:16px;height:1px;top:7px}
+.cross:after{height:16px;width:1px;left:7px}
+.cross.x1{top:12%;left:2%}.cross.x2{bottom:14%;right:4%}
+.scroll-cue{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;font:9px var(--mono);letter-spacing:.26em;text-transform:uppercase;color:var(--dim);z-index:3}
+.scroll-cue:before{content:"";width:42px;height:1px;background:linear-gradient(90deg,transparent,var(--acid));animation:cue 2.4s infinite}
+@keyframes cue{0%,100%{opacity:.3}50%{opacity:1}}
+
+/* ---------- strips ---------- */
+.strip{position:relative;overflow:hidden;border-block:1px solid var(--line);background:var(--acid);color:#0b1206;z-index:2;transform:skewY(-1.4deg);margin-block:-1px}
+.strip.reverse{background:transparent;color:var(--ink);transform:skewY(1.4deg)}
+.strip-track{display:flex;width:max-content;animation:slide 34s linear infinite;will-change:transform}
+.strip.reverse .strip-track{animation-direction:reverse;animation-duration:40s}
+.strip-track span{display:flex;align-items:center;gap:44px;padding:15px 22px;font:11px var(--mono);letter-spacing:.19em;text-transform:uppercase;white-space:nowrap}
+.strip-track span:after{content:"✳";font-size:12px;opacity:.65}
+.strip.reverse .strip-track span{color:transparent;-webkit-text-stroke:1px rgba(238,244,234,.5);padding-block:11px}
+@keyframes slide{to{transform:translateX(-50%)}}
+
+/* ---------- reveal ---------- */
+.reveal{opacity:0;transform:translateY(46px);filter:blur(7px);transition:opacity 1s var(--ease),transform 1s var(--ease),filter 1s var(--ease)}
+.reveal.in{opacity:1;transform:none;filter:none}
+.reveal.d1{transition-delay:.08s}.reveal.d2{transition-delay:.16s}.reveal.d3{transition-delay:.24s}
+.split{opacity:1!important;transform:none!important;filter:none!important}
+
+/* ---------- about ---------- */
+.about-grid{display:grid;grid-template-columns:1.06fr .94fr;gap:64px;align-items:start;position:relative;z-index:2}
+.about-copy{font-size:15.5px;line-height:1.95;color:#c2ccc3}
+.about-copy p+p{margin-top:20px}
+.about-copy strong{color:#fff;font-weight:700;background:linear-gradient(transparent 62%,rgba(200,241,105,.22) 62%);padding:0 2px}
+.about-note{margin-top:32px;border-left:2px solid var(--acid);padding:6px 0 6px 20px;font:11.5px/1.95 var(--mono);color:var(--muted);background:linear-gradient(90deg,rgba(200,241,105,.07),transparent);box-shadow:-1px 0 24px rgba(200,241,105,.22)}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line)}
+.fact{background:linear-gradient(160deg,rgba(13,18,16,.94),rgba(8,11,9,.94));padding:26px 22px;min-height:140px;transition:background .4s,transform .4s var(--ease);position:relative;overflow:hidden}
+.fact:hover{background:linear-gradient(160deg,rgba(200,241,105,.13),rgba(8,11,9,.95))}
+.fact-num{font:700 clamp(30px,4vw,50px)/1 var(--display);letter-spacing:-.055em;color:var(--acid);text-shadow:0 0 34px rgba(200,241,105,.4)}
+.fact-num sup{font-size:.42em;vertical-align:super;color:var(--muted);letter-spacing:0}
+.fact-label{margin-top:14px;font:9px var(--mono);letter-spacing:.15em;text-transform:uppercase;color:var(--dim);line-height:1.6}
+.id-strip{margin-top:1px;border:1px solid var(--line);border-top:0;padding:20px 22px;display:flex;align-items:center;justify-content:space-between;gap:16px;background:rgba(11,16,13,.6);flex-wrap:wrap}
+.id-strip span{font:9px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.id-strip b{display:block;margin-top:7px;font:600 13.5px var(--display);color:var(--ink);letter-spacing:-.01em}
+.id-strip .glyph{font:700 34px var(--display);color:rgba(200,241,105,.22);letter-spacing:-.06em}
+
+/* ---------- projects ---------- */
+.work{background:linear-gradient(180deg,var(--bg2),var(--bg) 70%)}
+.projects{display:grid;grid-template-columns:repeat(12,1fr);gap:16px;perspective:1600px}
+.project{position:relative;grid-column:span 6;min-height:370px;padding:30px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;isolation:isolate;
+  border:1px solid var(--line);background:linear-gradient(155deg,rgba(15,21,18,.96),rgba(7,10,8,.98));
+  transform-style:preserve-3d;will-change:transform;transition:border-color .4s,box-shadow .5s}
+.project.featured{grid-column:span 7;min-height:450px}
+.project.side{grid-column:span 5;min-height:450px}
+.project.wide{grid-column:span 12;min-height:320px}
+.project:before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;opacity:0;transition:opacity .5s;
+  background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(200,241,105,.13),transparent 62%)}
+.project:hover:before{opacity:1}
+.project:hover{border-color:rgba(200,241,105,.45);box-shadow:0 30px 80px -30px rgba(0,0,0,.9),0 0 0 1px rgba(200,241,105,.13)}
+.project-visual{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.project-visual:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,11,9,.02),rgba(8,11,9,.35) 38%,rgba(8,11,9,.98) 100%)}
+.visual-art{position:absolute;right:-5%;top:-4%;width:64%;height:84%;transform:translateZ(0);transition:transform .9s var(--ease);filter:drop-shadow(0 20px 50px rgba(0,0,0,.5))}
+.visual-art svg{width:100%;height:100%;overflow:visible}
+.project:hover .visual-art{transform:translate(-4%,-4%) scale(1.12) rotate(-3deg)}
+.project-meta{display:flex;justify-content:space-between;gap:14px;align-items:center;font:9px var(--mono);text-transform:uppercase;letter-spacing:.17em;color:var(--acid);position:relative;z-index:2}
+.project-meta .idx{color:var(--dim)}
+.project-bottom{position:relative;z-index:2;max-width:620px;transform:translateZ(30px)}
+.project h3{font:600 clamp(22px,2.7vw,34px)/1.08 var(--display);letter-spacing:-.04em;margin-bottom:13px}
+.project p{font-size:12.6px;line-height:1.82;color:#a9b6ac;max-width:590px}
+.project p strong{color:var(--acid);font-weight:600}
+.tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:20px}
+.tags span{font:8.5px var(--mono);letter-spacing:.06em;padding:6px 9px;color:#c6d2c8;border:1px solid rgba(220,240,220,.16);background:rgba(9,13,11,.5);transition:.3s}
+.project:hover .tags span{border-color:rgba(200,241,105,.32);color:#e2f0e4}
+.status{display:inline-flex;align-items:center;gap:8px;margin-top:16px;font:8.5px var(--mono);text-transform:uppercase;letter-spacing:.11em;color:var(--muted)}
+.status:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--acid);box-shadow:0 0 12px var(--acid);animation:pulse 2.4s infinite}
+.status.design:before{background:var(--orange);box-shadow:0 0 12px var(--orange)}
+.status.award{color:var(--acid)}
+.plink{display:inline-flex;align-items:center;gap:7px;margin-top:20px;color:var(--acid);text-decoration:none;font:9px var(--mono);letter-spacing:.13em;text-transform:uppercase;border-bottom:1px solid rgba(200,241,105,.3);padding-bottom:4px;transition:.25s}
+.plink+.plink{margin-left:22px}
+.plink:hover{color:#fff;border-color:#fff;gap:11px}
+.ghost-index{position:absolute;right:22px;bottom:10px;font:700 110px/1 var(--display);letter-spacing:-.07em;color:transparent;-webkit-text-stroke:1px rgba(200,241,105,.10);z-index:1;pointer-events:none;transition:.5s var(--ease)}
+.project:hover .ghost-index{-webkit-text-stroke-color:rgba(200,241,105,.28);transform:translateZ(60px) scale(1.05)}
+.art-arm{background:radial-gradient(circle at 62% 34%,rgba(200,241,105,.17),transparent 55%)}
+.art-library{background:radial-gradient(circle at 58% 36%,rgba(144,200,255,.17),transparent 58%)}
+
+/* ---------- toolkit ---------- */
+.toolkit{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);perspective:1200px}
+.tool{background:linear-gradient(165deg,rgba(13,18,16,.96),rgba(6,9,7,.97));padding:30px 26px 32px;min-height:220px;position:relative;overflow:hidden;transition:background .45s,transform .5s var(--ease)}
+.tool:before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--acid);transform:scaleY(0);transform-origin:top;transition:transform .5s var(--ease);box-shadow:0 0 20px var(--acid)}
+.tool:hover{background:linear-gradient(165deg,rgba(200,241,105,.10),rgba(6,9,7,.98));transform:translateY(-4px)}
+.tool:hover:before{transform:scaleY(1)}
+.tool-num{font:9.5px var(--mono);letter-spacing:.14em;color:var(--acid)}
+.tool h3{font:600 20px/1.2 var(--display);letter-spacing:-.025em;margin:26px 0 13px}
+.tool p{font-size:12px;line-height:1.85;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:18px}
+.chips span{font:8.5px var(--mono);color:#bcc8be;border:1px solid var(--line);padding:5px 8px;transition:.3s}
+.tool:hover .chips span{border-color:rgba(200,241,105,.3);color:#dcecdd}
+
+/* ---------- experience ---------- */
+.exp{background:linear-gradient(180deg,var(--bg2),var(--bg))}
+.timeline{position:relative;padding-left:4px}
+.timeline:before{content:"";position:absolute;left:8px;top:6px;bottom:14px;width:1px;background:linear-gradient(170deg,var(--acid),rgba(200,241,105,.28) 40%,rgba(144,200,255,.15) 75%,transparent)}
+.titem{position:relative;display:grid;grid-template-columns:200px 1fr;gap:44px;padding:0 0 54px 54px}
+.titem:last-child{padding-bottom:0}
+.tdot{position:absolute;left:0;top:4px;width:17px;height:17px;border:1px solid var(--acid);border-radius:50%;background:var(--bg2);box-shadow:0 0 0 5px rgba(200,241,105,.07),0 0 22px rgba(200,241,105,.45)}
+.tdot:before{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--acid);animation:pulse 3s infinite}
+.tdate{font:9.5px var(--mono);letter-spacing:.13em;text-transform:uppercase;color:var(--acid);padding-top:4px;line-height:1.7}
+.tcontent h3{font:600 24px/1.15 var(--display);letter-spacing:-.03em}
+.tco{font:10.5px var(--mono);color:var(--muted);margin-top:9px;letter-spacing:.03em;line-height:1.7}
+.tcontent>p{font-size:13px;line-height:1.85;color:var(--muted);max-width:700px;margin-top:16px}
+.bullets{list-style:none;display:grid;gap:11px;margin-top:20px;max-width:840px}
+.bullets li{position:relative;padding-left:23px;font-size:12.6px;line-height:1.8;color:var(--muted)}
+.bullets li:before{content:"↳";position:absolute;left:0;top:0;color:var(--acid);font-family:var(--mono)}
+.sub{border-top:1px solid var(--line);margin-top:30px;padding-top:20px}
+.sub-h{display:flex;justify-content:space-between;gap:14px;font:9px var(--mono);letter-spacing:.17em;color:var(--acid);margin-bottom:16px}
+.sub-h span+span{color:var(--dim)}
+.subgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.icard{position:relative;overflow:hidden;padding:22px;border:1px solid var(--line);background:linear-gradient(140deg,rgba(200,241,105,.07),rgba(9,13,11,.9) 58%);transition:transform .4s var(--ease),border-color .4s}
+.icard:after{content:"";position:absolute;right:-56px;top:-56px;width:140px;height:140px;border:1px solid rgba(200,241,105,.13);border-radius:50%;box-shadow:0 0 0 18px rgba(200,241,105,.03),0 0 0 36px rgba(200,241,105,.02)}
+.icard:hover{transform:translateY(-5px);border-color:rgba(200,241,105,.42)}
+.ik{font:8.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--acid)}
+.icard h4{position:relative;z-index:1;font:600 20px/1.15 var(--display);letter-spacing:-.035em;margin:13px 0 11px}
+.icard p{position:relative;z-index:1;font-size:11.8px;line-height:1.85;color:var(--muted)}
+.itags{display:flex;flex-wrap:wrap;gap:6px;margin-top:15px}
+.itags span{font:8px var(--mono);padding:5px 7px;border:1px solid var(--line);color:#c1ccbF}
+
+/* ---------- education ---------- */
+.edu{display:grid;gap:0;border-top:1px solid var(--line)}
+.erow{display:grid;grid-template-columns:150px 1fr auto;gap:32px;align-items:center;padding:28px 6px;border-bottom:1px solid var(--line);transition:background .4s,padding .4s var(--ease)}
+.erow:hover{background:rgba(200,241,105,.045);padding-left:18px}
+.eyear{font:9.5px var(--mono);color:var(--acid);letter-spacing:.13em}
+.erow h3{font:600 17px/1.3 var(--display);letter-spacing:-.02em}
+.erow p{font-size:11.8px;color:var(--muted);margin-top:7px}
+.egrade{font:600 24px var(--display);white-space:nowrap;letter-spacing:-.03em}
+.egrade small{font:9px var(--mono);color:var(--dim);margin-left:4px;letter-spacing:.06em}
+.certs{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:40px}
+.cert{border:1px solid var(--line);padding:20px;background:linear-gradient(160deg,rgba(14,20,17,.9),rgba(6,9,7,.95));transition:transform .4s var(--ease),border-color .4s;position:relative;overflow:hidden}
+.cert:hover{transform:translateY(-5px);border-color:rgba(200,241,105,.4)}
+.cert:before{content:"";position:absolute;right:-24px;bottom:-24px;width:70px;height:70px;border:1px solid rgba(200,241,105,.16);border-radius:50%}
+.cert small{font:8px var(--mono);color:var(--acid);letter-spacing:.13em;text-transform:uppercase}
+.cert h4{font:600 13.5px/1.45 var(--display);margin:14px 0 8px;letter-spacing:-.015em}
+.cert p{font:9px var(--mono);color:var(--muted);line-height:1.65}
+
+/* ---------- contact ---------- */
+.contact{padding:130px 0 60px;border-top:1px solid var(--line)}
+.contact-main{position:relative;padding:clamp(30px,5vw,68px);border:1px solid var(--line2);overflow:hidden;background:
+  radial-gradient(ellipse 70% 120% at 8% 0%,rgba(200,241,105,.12),transparent 60%),
+  radial-gradient(ellipse 60% 100% at 95% 100%,rgba(144,200,255,.09),transparent 62%),
+  linear-gradient(160deg,rgba(13,19,16,.95),rgba(6,9,7,.97))}
+.contact-main:after{content:"TK";position:absolute;right:-30px;bottom:-120px;font:700 clamp(180px,30vw,360px)/.8 var(--display);letter-spacing:-.14em;color:transparent;-webkit-text-stroke:1px rgba(200,241,105,.10);pointer-events:none}
+.contact-main h2{font:600 clamp(38px,6.6vw,84px)/.94 var(--display);letter-spacing:-.065em;max-width:860px;position:relative;z-index:1;margin-top:26px}
+.contact-main h2 span{color:var(--acid);text-shadow:0 0 60px rgba(200,241,105,.35)}
+.contact-main>p{position:relative;z-index:1;max-width:540px;margin-top:22px;color:var(--muted);font-size:14px;line-height:1.85}
+.cactions{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:10px;margin-top:34px}
+.cdetails{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:22px;padding:26px 2px 0}
+.cdetails a{font:10.5px var(--mono);color:var(--muted);text-decoration:none;letter-spacing:.03em;transition:color .25s,transform .25s}
+.cdetails a:hover{color:var(--acid);transform:translateY(-2px)}
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;padding:26px 0 34px;margin-top:34px;border-top:1px solid var(--line);font:9px var(--mono);letter-spacing:.11em;text-transform:uppercase;color:var(--dim)}
+footer b{color:var(--acid);font-weight:400}
+.top{position:fixed;right:24px;bottom:24px;z-index:400;width:46px;height:46px;border:1px solid var(--line2);background:rgba(8,12,10,.8);backdrop-filter:blur(14px);color:var(--acid);cursor:pointer;font:15px var(--mono);opacity:0;pointer-events:none;transform:translateY(10px);transition:.35s var(--ease)}
+.top.show{opacity:1;pointer-events:auto;transform:none}
+.top:hover{background:var(--acid);color:#0a1206}
+
+@media(max-width:1080px){
+  .wrap{width:calc(100% - 52px)}
+  .nav-links{display:none}
+  .menu-btn{display:block}
+  .hero-grid{grid-template-columns:1fr;gap:20px}
+  .stage{height:440px;min-height:0;order:-1}
+  .hero{padding-top:120px;min-height:auto}
+  .section-head{grid-template-columns:1fr;gap:22px}
+  .section-head p{max-width:520px}
+  .ghost-num{font-size:180px;top:-60px;right:-4%}
+  .about-grid{grid-template-columns:1fr;gap:40px}
+  .toolkit{grid-template-columns:1fr 1fr}
+  .certs{grid-template-columns:1fr 1fr}
+  .project.featured,.project.side{grid-column:span 12;min-height:400px}
+}
+@media(max-width:760px){
+  .wrap{width:calc(100% - 36px)}
+  .hero h1{font-size:clamp(46px,13.6vw,86px)}
+  .hero h1 .line.two{padding-left:6vw}
+  .section{padding:88px 0}
+  .stage{height:380px}
+  .chip-wrap{width:200px;height:200px}
+  .chip-face.f0{transform:translateZ(100px)}.chip-face.f1{transform:rotateY(180deg) translateZ(100px)}
+  .chip-face.f2{transform:rotateY(-90deg) translateZ(100px)}.chip-face.f3{transform:rotateY(90deg) translateZ(100px)}
+  .chip-face.f4{transform:rotateX(90deg) translateZ(100px)}.chip-face.f5{transform:rotateX(-90deg) translateZ(100px)}
+  .graph{display:none}
+  .gyro{width:280px;height:280px}.gyro.g2{width:320px;height:320px}.gyro.g3{width:230px;height:230px}
+  .projects{display:block}
+  .project,.project.featured,.project.side,.project.wide{min-height:390px;margin-bottom:14px;padding:24px}
+  .visual-art{width:78%;height:70%;right:-10%}
+  .project h3{font-size:26px}
+  .toolkit{grid-template-columns:1fr}
+  .titem{grid-template-columns:1fr;gap:8px;padding-left:38px;padding-bottom:42px}
+  .subgrid{grid-template-columns:1fr}
+  .certs{grid-template-columns:1fr}
+  .erow{grid-template-columns:1fr auto;gap:10px}
+  .eyear{grid-column:1/-1}
+  .cactions .btn{width:100%;justify-content:center}
+  .ghost-num{display:none}
+  .scroll-cue{display:none}
+  .hero-foot{margin-top:34px;gap:8px 16px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+  .reveal{opacity:1;transform:none;filter:none}
+}
+</style>
+</head>
+<body>
+<div id="boot"><div class="boot-inner"><div class="boot-name">TIRTH<b>.</b></div><div class="boot-bar"><i></i></div><div class="boot-meta"><span>BOOTING 3D CORE</span><span class="pct">0%</span></div></div></div>
+
+<canvas id="gl" aria-hidden="true"></canvas>
+<div class="atmos"></div>
+<div class="scan"></div>
+<div class="noise"></div>
+<div class="progress" id="progress"></div>
+<div class="cur" id="cur"></div><div class="cur-ring" id="curRing"></div>
+
+<header class="nav" id="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="#top"><u>TK</u>TIRTH<b>.</b></a>
+    <ul class="nav-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#work">Selected work</a></li>
+      <li><a href="#toolkit">Toolkit</a></li>
+      <li><a href="#experience">Experience</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <div class="nav-right">
+      <div class="nav-status"><i></i>MUMBAI · INDIA</div>
+      <button class="menu-btn" id="menuOpen" aria-label="Open navigation">MENU +</button>
+    </div>
+  </div>
+</header>
+<nav class="menu" id="menu" aria-label="Mobile navigation">
+  <button class="menu-close" id="menuClose">CLOSE ×</button>
+  <a href="#about"><small>01</small>About</a>
+  <a href="#work"><small>02</small>Selected work</a>
+  <a href="#toolkit"><small>03</small>Toolkit</a>
+  <a href="#experience"><small>04</small>Experience</a>
+  <a href="#education"><small>05</small>Education</a>
+  <a href="#contact"><small>06</small>Contact</a>
+</nav>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-left">
+        <div class="hero-kicker">E&amp;TC ENGINEERING <span>/</span> ROBOTICS INTERN · i-ROBOCHAKRA</div>
+        <h1 class="glitch" id="heroTitle" data-text="TIRTH"><span class="line one">TIRTH</span><span class="line two">KUSHWAHA</span></h1>
+        <p class="hero-role">Embedded systems <span>×</span> Electronics hardware <span>×</span> Robotics</p>
+        <p class="hero-copy">I build at the intersection of embedded firmware, electronics hardware and robotics — from STM32 motion-control systems and KiCad boards to a 3D satellite-tracking application and an ESP32-powered Smart Library.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary magnet" href="#work">Explore my work <span>↘</span></a>
+          <a class="btn btn-ghost magnet" href="#experience">Internship work <span>↘</span></a>
+          <a class="btn btn-ghost magnet" href="Tirth_Kushwaha_Resume.pdf" download>Resume <span>↓</span></a>
+        </div>
+        <div class="hero-foot">
+          <b><i></i>TCET · University of Mumbai</b>
+          <span>BE E&amp;TC · 2024—2028</span>
+          <span>CGPA 9.79</span>
+          <span>1st Runner-Up · Maker Challenge 2026</span>
+        </div>
+      </div>
+      <div class="stage" id="stage">
+        <div class="gyro g1"></div><div class="gyro g2"></div><div class="gyro g3"></div>
+        <div class="chip-wrap" id="chipWrap">
+          <div class="chip" id="chip">
+            <div class="chip-face f0">
+              <span class="chip-lab tl">TK-01</span><span class="chip-lab tr">REV 3.0</span>
+              <div class="pads"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+              <div class="chip-core"><b>STM32<br>F103C8T6</b></div>
+              <span class="chip-lab bl">SIGNAL</span><span class="chip-lab br">POWER</span>
+            </div>
+            <div class="chip-face f1"><span class="chip-lab tl">SOLDER SIDE</span><div class="pads"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+            <div class="chip-face f2"></div><div class="chip-face f3"></div>
+            <div class="chip-face f4"></div><div class="chip-face f5"></div>
+          </div>
+        </div>
+        <div class="stage-tag a">FIELD BUILD / <strong>TK-01</strong></div>
+        <div class="stage-tag b">MCU · SIGNAL · POWER</div>
+        <div class="stage-tag c">MOVE MOUSE / <strong>ROTATE</strong></div>
+        <i class="cross x1"></i><i class="cross x2"></i>
+      </div>
+    </div>
+    <div class="scroll-cue">Scroll to inspect</div>
+  </section>
+
+  <div class="strip" aria-hidden="true">
+    <div class="strip-track" id="strip1">
+      <span>Embedded C</span><span>PCB Design</span><span>STM32</span><span>ESP32</span><span>Robotics</span><span>Sensor Interfaces</span><span>KiCad</span><span>ESP-NOW</span>
+    </div>
+  </div>
+
+  <section class="section" id="about">
+    <span class="ghost-num" data-par="0.10">01</span>
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div><div class="eyebrow">01 / A little context</div><h2>Curious about circuits.<br><span class="accent">Serious about making.</span></h2></div>
+        <p>A hands-on engineering student interested in the details between an idea, a circuit and a working system.</p>
+      </div>
+      <div class="about-grid">
+        <div class="about-copy reveal">
+          <p>I'm an <strong>Electronics &amp; Telecommunication Engineering</strong> student at Thakur College of Engineering and Technology, Mumbai, and a <strong>Robotics Intern at i-RoboChakra</strong>. My interests sit across <strong>embedded firmware, electronics hardware, PCB design and robotics</strong>.</p>
+          <p>I enjoy working from the fundamentals: selecting components, wiring interfaces, writing firmware, debugging power and signal issues, and iterating until a system behaves as intended. My builds span STM32, ESP32, Arduino, sensor acquisition, motor control, wireless communication, KiCad PCB design and browser-based engineering tools.</p>
+          <p>Alongside my internship, I contribute to the <strong>Vyom Voyage CanSat team</strong> and previously worked with the TCET Formula Bharat EV team. I also led our EV Battery Monitoring &amp; Range Prediction project to <strong>1st Runner-Up at The Maker Challenge (October 2026)</strong>.</p>
+          <div class="about-note">I like being able to explain the whole chain — what the hardware does, how the firmware talks to it, how it is tested and what still needs improvement.</div>
+        </div>
+        <div class="reveal d1">
+          <div class="facts">
+            <div class="fact"><div class="fact-num" data-count="9.79" data-dec="2">0</div><div class="fact-label">CGPA</div></div>
+            <div class="fact"><div class="fact-num" data-count="7" data-suffix="+">0</div><div class="fact-label">Selected builds &amp; projects</div></div>
+            <div class="fact"><div class="fact-num" data-count="1" data-pad="2">0</div><div class="fact-label">Competition recognition · 2026</div></div>
+            <div class="fact"><div class="fact-num" data-count="5" data-pad="2">0</div><div class="fact-label">MCU / dev platforms explored</div></div>
+          </div>
+          <div class="id-strip">
+            <div><span>Currently</span><b>Robotics Intern · i-RoboChakra</b></div>
+            <div><span>Focus</span><b>Firmware × Hardware × Motion</b></div>
+            <div class="glyph">//</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section work" id="work">
+    <span class="ghost-num" data-par="0.10">02</span>
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div><div class="eyebrow">02 / Selected work</div><h2>From first circuit<br><span class="accent">to working system.</span></h2></div>
+        <p>A selection of projects across motion control, wireless sensing, board design and embedded applications. Each card describes the actual scope and build stage.</p>
+      </div>
+      <div class="projects" id="projects">
+        <article class="project featured tilt reveal">
+          <div class="project-visual art-arm"><div class="visual-art"><svg viewBox="0 0 520 360" fill="none" xmlns="http://www.w3.org/2000/svg"><ellipse cx="290" cy="310" rx="190" ry="27" fill="#C8F169" opacity=".07"/><g stroke="#C8F169" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M150 290L194 290L222 261L196 237L157 253Z" fill="#8CAB4A" fill-opacity=".2"/><path d="M190 250L232 170L270 182L232 267Z" fill="#C8F169" fill-opacity=".12"/><path d="M232 170L296 111L326 134L270 190Z" fill="#C8F169" fill-opacity=".18"/><path d="M296 111L334 89L359 105L326 134Z" fill="#C8F169" fill-opacity=".18"/><path d="M359 105L383 80L401 94L375 119"/><path d="M385 80L403 63M401 94L426 83"/><circle cx="232" cy="170" r="13" fill="#101913"/><circle cx="296" cy="111" r="12" fill="#101913"/><circle cx="359" cy="105" r="10" fill="#101913"/><path d="M170 289L173 311H252L262 290" opacity=".65"/><path d="M157 253L125 232M125 232L112 244" opacity=".5"/></g><g fill="#FF875E"><circle cx="232" cy="170" r="4"/><circle cx="296" cy="111" r="4"/><circle cx="359" cy="105" r="4"/></g><g stroke="#C8F169" opacity=".35"><path d="M232 170L232 80H105" stroke-dasharray="4 6"/><path d="M296 111L430 111V43" stroke-dasharray="4 6"/></g><g fill="#C8F169" font-family="monospace" font-size="10"><text x="80" y="70">JOINT / 02</text><text x="415" y="32">REPEAT</text></g></svg></div></div>
+          <div class="project-meta"><span>Robotics / Motion control</span><span class="idx">01 — Featured build</span></div>
+          <div class="project-bottom">
+            <h3>STM32 Teach-and-Repeat Robotic Arm</h3>
+            <p>Designed a 4-DOF teach-and-repeat arm around the STM32F103C8T6. Dual analogue joysticks control servo motion; recorded positions are stored in an AT24C256 external EEPROM and played back. The firmware uses custom I²C drivers for the PCA9685 and EEPROM, ADC with DMA, capacitive touch input and UART debugging.</p>
+            <div class="tags"><span>STM32F103C8T6</span><span>PCA9685</span><span>AT24C256 EEPROM</span><span>ADC + DMA</span><span>I²C drivers</span><span>UART</span></div>
+          </div>
+          <div class="ghost-index">01</div>
+        </article>
+
+        <article class="project side tilt reveal">
+          <div class="project-visual art-wireless"><div class="visual-art"><svg viewBox="0 0 400 360" fill="none" xmlns="http://www.w3.org/2000/svg"><g stroke="#90C8FF" stroke-width="2" fill="none"><rect x="65" y="92" width="102" height="150" rx="8" fill="#90C8FF" fill-opacity=".09"/><rect x="242" y="92" width="102" height="150" rx="8" fill="#90C8FF" fill-opacity=".09"/><path d="M95 134H137M95 146H137M95 158H127M272 134H314M272 146H314M272 158H304"/><path d="M116 92V60M293 92V60"/><path d="M102 67Q116 48 130 67M279 67Q293 48 307 67"/><path d="M167 165C193 130 217 130 242 165M176 184C197 163 215 163 234 184" stroke-dasharray="5 6"/></g><g fill="#90C8FF"><circle cx="116" cy="56" r="4"/><circle cx="293" cy="56" r="4"/><circle cx="204" cy="174" r="5"/></g><path d="M83 242L83 273H326V242" stroke="#90C8FF" opacity=".35" stroke-dasharray="4 6"/><g fill="#C8F169" font-family="monospace" font-size="10"><text x="87" y="118">TX / ESP32</text><text x="264" y="118">RX / ESP32</text><text x="153" y="302">ESP-NOW LINK</text></g></svg></div></div>
+          <div class="project-meta"><span>Wireless / Sensors</span><span class="idx">02</span></div>
+          <div class="project-bottom">
+            <h3>ESP-NOW Flex Sensor Link</h3>
+            <p>Two ESP32 boards send live flex-sensor readings directly over ESP-NOW, without a Wi-Fi router. The transmitter uses a portable 2×18650 battery and buck-converter setup; the receiver is USB-powered.</p>
+            <div class="tags"><span>ESP32 × 2</span><span>ESP-NOW</span><span>Flex sensor</span><span>Power management</span></div>
+          </div>
+          <div class="ghost-index">02</div>
+        </article>
+
+        <article class="project tilt reveal">
+          <div class="project-visual art-board"><div class="visual-art"><svg viewBox="0 0 420 300" fill="none" xmlns="http://www.w3.org/2000/svg"><g transform="rotate(-12 210 150)"><rect x="63" y="55" width="290" height="192" rx="12" fill="#8cab4a" fill-opacity=".13" stroke="#C8F169" stroke-width="2"/><g stroke="#C8F169" opacity=".55" stroke-width="2"><path d="M86 92H160V132H212M86 106H135V178H190M235 88H318V123M235 161H319V202H274M111 222H175V198H220"/><path d="M170 76V108M183 76V108M196 76V108"/><path d="M264 227V186"/></g><rect x="156" y="122" width="83" height="72" rx="5" fill="#101913" stroke="#C8F169" stroke-width="2"/><rect x="92" y="139" width="42" height="36" rx="3" fill="#101913" stroke="#C8F169"/><rect x="275" y="92" width="48" height="42" rx="3" fill="#101913" stroke="#C8F169"/><g fill="#C8F169"><circle cx="79" cy="70" r="5"/><circle cx="338" cy="70" r="5"/><circle cx="79" cy="232" r="5"/><circle cx="338" cy="232" r="5"/></g><g stroke="#C8F169" stroke-width="1.5"><path d="M150 122V105M162 122V105M174 122V105M186 122V105M198 122V105M210 122V105M222 122V105"/><path d="M150 194V211M162 194V211M174 194V211M186 194V211M198 194V211M210 194V211M222 194V211"/></g></g></svg></div></div>
+          <div class="project-meta"><span>PCB / Electronics hardware</span><span class="idx">03</span></div>
+          <div class="project-bottom">
+            <h3>Dual-Output Supply PCB</h3>
+            <p>Designed in KiCad around a 12V DC input, LM7805 5V rail and LM317 ~3.3V rail, with filtering capacitors, switch, indicator LED and output connectors. Schematic, layout, 3D review, Gerbers and BOM prepared; board fabrication and hardware validation are still pending.</p>
+            <div class="tags"><span>KiCad</span><span>LM7805</span><span>LM317</span><span>PCB layout</span><span>Gerber / BOM</span></div>
+            <div class="status design">Design completed · fabrication pending</div>
+          </div>
+          <div class="ghost-index">03</div>
+        </article>
+
+        <article class="project tilt reveal">
+          <div class="project-visual art-car"><div class="visual-art"><svg viewBox="0 0 420 300" fill="none" xmlns="http://www.w3.org/2000/svg"><g transform="translate(0 15)"><path d="M76 183L107 119Q116 101 140 101H274Q293 101 305 122L342 183V221H76V183Z" fill="#FF875E" fill-opacity=".08" stroke="#FF875E" stroke-width="2"/><path d="M125 121H275L301 166H102L125 121Z" fill="#90C8FF" fill-opacity=".09" stroke="#90C8FF"/><path d="M76 183H342" stroke="#FF875E" stroke-width="2"/><circle cx="133" cy="220" r="24" fill="#0B0E0D" stroke="#FF875E" stroke-width="3"/><circle cx="285" cy="220" r="24" fill="#0B0E0D" stroke="#FF875E" stroke-width="3"/><circle cx="133" cy="220" r="8" fill="#FF875E"/><circle cx="285" cy="220" r="8" fill="#FF875E"/><path d="M194 101V76H235V101" stroke="#C8F169" stroke-width="2"/><rect x="178" y="68" width="72" height="24" rx="3" fill="#C8F169" fill-opacity=".15" stroke="#C8F169"/><path d="M214 68V38M214 38L202 49M214 38L226 49" stroke="#C8F169" stroke-width="2"/></g></svg></div></div>
+          <div class="project-meta"><span>Robotics / Vehicle control</span><span class="idx">04</span></div>
+          <div class="project-bottom">
+            <h3>Wi-Fi Controlled RC Vehicle</h3>
+            <p>Converted an RC car into a browser-controlled vehicle using an ESP32 access-point web interface and TB6612FNG motor driver. Implemented directional control, motor-side tuning and a separate battery-powered drive system.</p>
+            <div class="tags"><span>ESP32</span><span>Wi-Fi AP</span><span>TB6612FNG</span><span>DC motors</span></div>
+          </div>
+          <div class="ghost-index">04</div>
+        </article>
+
+        <article class="project wide tilt reveal">
+          <div class="project-visual art-globe"><div class="visual-art"><svg viewBox="0 0 540 300" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="300" cy="148" r="105" stroke="#90C8FF" stroke-width="1.5" opacity=".6"/><ellipse cx="300" cy="148" rx="48" ry="105" stroke="#90C8FF" opacity=".45"/><ellipse cx="300" cy="148" rx="105" ry="37" stroke="#90C8FF" opacity=".45"/><path d="M197 148H403M300 43V253" stroke="#90C8FF" opacity=".35"/><path d="M213 96Q300 141 387 96M213 200Q300 155 387 200" stroke="#90C8FF" opacity=".35"/><path d="M195 148C215 45 410 44 425 143C439 242 218 270 195 148Z" stroke="#C8F169" stroke-dasharray="5 6" stroke-width="2"/><circle cx="395" cy="78" r="5" fill="#C8F169"/><circle cx="205" cy="176" r="4" fill="#FF875E"/><path d="M395 78L442 35H510M205 176L125 220H45" stroke="#C8F169" opacity=".5" stroke-dasharray="4 6"/></svg></div></div>
+          <div class="project-meta"><span>i-RoboChakra internship / Space technology</span><span class="idx">05</span></div>
+          <div class="project-bottom">
+            <h3>Interactive Satellite Tracker</h3>
+            <p>Developed an interactive browser-based satellite tracker with a Three.js Earth view and orbital-position calculations using satellite.js. It works with CelesTrak catalog TLE data and supports satellite-name/NORAD-ID search, collection filters, satellite detail views and pass information such as AOS, peak elevation and LOS. Displayed positions are catalogue-based predictions, not live onboard telemetry.</p>
+            <div class="tags"><span>Three.js r128</span><span>satellite.js v4</span><span>CelesTrak GP data</span><span>TLE / SGP4</span><span>NORAD search</span><span>Pass prediction</span></div>
+            <a class="plink" href="https://satellite-tracker-eight.vercel.app/" target="_blank" rel="noopener">Open live project ↗</a>
+            <a class="plink" href="https://github.com/Tirthkush/Satellite-Tracker" target="_blank" rel="noopener">View source ↗</a>
+          </div>
+          <div class="ghost-index">05</div>
+        </article>
+
+        <article class="project tilt reveal">
+          <div class="project-visual art-battery"><div class="visual-art"><svg viewBox="0 0 420 300" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="95" y="86" width="230" height="145" rx="8" stroke="#C8F169" stroke-width="2" fill="#C8F169" fill-opacity=".06"/><rect x="123" y="112" width="80" height="92" rx="4" stroke="#90C8FF"/><rect x="218" y="112" width="80" height="92" rx="4" stroke="#90C8FF"/><path d="M163 112V94M258 112V94M203 157H218M163 204V220M258 204V220" stroke="#C8F169" stroke-width="2"/><path d="M95 158H67M325 158H353" stroke="#C8F169" stroke-width="2"/><g fill="#C8F169"><circle cx="163" cy="156" r="7"/><circle cx="258" cy="156" r="7"/></g><path d="M163 156L163 179M258 156L258 179" stroke="#C8F169"/><path d="M80 58H341" stroke="#C8F169" opacity=".4" stroke-dasharray="4 5"/><text x="140" y="72" fill="#C8F169" font-family="monospace" font-size="10">V / I / TEMP</text></svg></div></div>
+          <div class="project-meta"><span>IoT / Instrumentation</span><span class="idx">06</span></div>
+          <div class="project-bottom">
+            <h3>EV Battery Health Monitor</h3>
+            <p>Team-led ESP32 battery-monitoring and range-prediction project. INA219 and DS18B20 sensors acquire voltage, current, power and temperature. The prototype includes SOC/SOH estimation, OLED monitoring, SD-card data logging and a BLE telemetry dashboard; online adaptive linear regression is being applied to estimate remaining energy, runtime and driving range. Recognised as <strong>1st Runner-Up at The Maker Challenge, TCET (October 2026)</strong>.</p>
+            <div class="tags"><span>Team Leader</span><span>ESP32</span><span>INA219</span><span>DS18B20</span><span>OLED + SD logging</span><span>BLE</span><span>Adaptive regression</span></div>
+            <div class="status">1st Runner-Up · The Maker Challenge · Oct 2026</div>
+          </div>
+          <div class="ghost-index">06</div>
+        </article>
+
+        <article class="project tilt reveal">
+          <div class="project-visual art-library"><div class="visual-art"><svg viewBox="0 0 420 300" fill="none" xmlns="http://www.w3.org/2000/svg"><g stroke="#C8F169" stroke-width="2"><path d="M65 226H355M78 84H342V222H78Z" fill="#C8F169" fill-opacity=".045"/><path d="M78 150H342M78 222H342" opacity=".5"/><path d="M100 98H135V141H100ZM151 98H188V141H151ZM205 98H240V141H205ZM256 98H292V141H256ZM306 98H326V141H306Z" fill="#90C8FF" fill-opacity=".13"/><path d="M100 162H135V214H100ZM151 162H188V214H151ZM205 162H240V214H205ZM256 162H292V214H256ZM306 162H326V214H306Z" fill="#FF875E" fill-opacity=".10"/><path d="M118 141V150M169 141V150M223 141V150M274 141V150M316 141V150" stroke-dasharray="3 4"/><circle cx="118" cy="153" r="5" fill="#C8F169"/><circle cx="169" cy="153" r="5" fill="#C8F169"/><circle cx="223" cy="153" r="5" fill="#C8F169"/><circle cx="274" cy="153" r="5" fill="#C8F169"/><circle cx="316" cy="153" r="5" fill="#C8F169"/></g><rect x="160" y="35" width="100" height="31" rx="4" fill="#101913" stroke="#C8F169"/><text x="210" y="55" text-anchor="middle" fill="#C8F169" font-family="monospace" font-size="10">ESP32 WEB SERVER</text><path d="M210 66V83M210 83H118V145M210 83H316V145" stroke="#C8F169" stroke-dasharray="4 5" opacity=".65"/><text x="210" y="265" text-anchor="middle" fill="#90C8FF" font-family="monospace" font-size="10">24 × WS2812B / 12 BOOKS</text></svg></div></div>
+          <div class="project-meta"><span>i-RoboChakra internship / Embedded IoT</span><span class="idx">07</span></div>
+          <div class="project-bottom">
+            <h3>ESP32 Smart Library</h3>
+            <p>Built an interactive library interface hosted by an ESP32 web server. Visitors can browse 12 books across Fiction, Non-Fiction and Poetry, search by title or author and select a book; the corresponding pair of WS2812B LEDs illuminates its physical shelf position. The setup uses 24 LEDs, with FastLED handling the addressable strip.</p>
+            <div class="tags"><span>ESP32</span><span>Wi-Fi + WebServer</span><span>FastLED</span><span>WS2812B</span><span>HTML / CSS / JS</span><span>12-book catalogue</span></div>
+          </div>
+          <div class="ghost-index">07</div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <div class="strip reverse" aria-hidden="true">
+    <div class="strip-track">
+      <span>Build</span><span>Measure</span><span>Debug</span><span>Repeat</span><span>Build</span><span>Measure</span><span>Debug</span><span>Repeat</span>
+    </div>
+  </div>
+
+  <section class="section" id="toolkit">
+    <span class="ghost-num" data-par="0.10">03</span>
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div><div class="eyebrow">03 / Toolkit</div><h2>The tools behind<br><span class="accent">the builds.</span></h2></div>
+        <p>A practical snapshot of the platforms, interfaces and design tools I've worked with. No arbitrary percentage bars — just the areas I can discuss and demonstrate.</p>
+      </div>
+      <div class="toolkit">
+        <article class="tool reveal"><div class="tool-num">01 / MICROCONTROLLERS</div><h3>Embedded platforms</h3><p>Firmware development and peripheral interfacing across common microcontroller boards.</p><div class="chips"><span>STM32</span><span>ESP32</span><span>ESP32-C3</span><span>Arduino Nano</span><span>ATtiny85</span></div></article>
+        <article class="tool reveal d1"><div class="tool-num">02 / FIRMWARE</div><h3>Programming &amp; control</h3><p>Writing embedded application logic for sensor acquisition, motor control and connected devices.</p><div class="chips"><span>Embedded C</span><span>C++</span><span>GPIO</span><span>ADC</span><span>PWM</span></div></article>
+        <article class="tool reveal d2"><div class="tool-num">03 / CONNECTIVITY</div><h3>Communication interfaces</h3><p>Peripheral and device-to-device communication used across embedded builds.</p><div class="chips"><span>I²C</span><span>SPI</span><span>UART</span><span>Wi-Fi</span><span>ESP-NOW</span></div></article>
+        <article class="tool reveal"><div class="tool-num">04 / ELECTRONICS</div><h3>PCB &amp; circuit design</h3><p>Schematic capture, board layout, footprint handling and manufacturing-file preparation.</p><div class="chips"><span>KiCad</span><span>PCB layout</span><span>Footprints</span><span>Gerbers</span><span>BOM</span><span>LTspice</span></div></article>
+        <article class="tool reveal d1"><div class="tool-num">05 / ACTUATION</div><h3>Robotics &amp; motion</h3><p>Driving small robotic mechanisms and mobile platforms through servo and motor-control hardware.</p><div class="chips"><span>PCA9685</span><span>Servo control</span><span>TB6612FNG</span><span>DC motors</span><span>Joysticks</span></div></article>
+        <article class="tool reveal d2"><div class="tool-num">06 / WORKFLOW</div><h3>Development tools</h3><p>Tools used to write, build, inspect and version embedded and web projects.</p><div class="chips"><span>STM32CubeIDE</span><span>Arduino IDE</span><span>Git</span><span>GitHub</span><span>VS Code</span></div></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section exp" id="experience">
+    <span class="ghost-num" data-par="0.10">04</span>
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div><div class="eyebrow">04 / Experience</div><h2>Built with people.<br><span class="accent">Tested in the real world.</span></h2></div>
+        <p>Learning to build within real team constraints — interfaces, packaging, safety, integration and deadlines.</p>
+      </div>
+      <div class="timeline">
+        <article class="titem reveal">
+          <div class="tdot"></div>
+          <div class="tdate">Jun 2026 — Present</div>
+          <div class="tcontent">
+            <h3>Robotics Intern</h3>
+            <div class="tco">i-RoboChakra · Mumbai, India</div>
+            <p>Working across practical robotics/STEM delivery, embedded project development and technical communication. The role combines hands-on sessions with school students and development of interactive engineering demonstrations.</p>
+            <ul class="bullets">
+              <li>Conduct and support robotics and STEM learning sessions, using practical demonstrations to introduce students to electronics, robotics and emerging technologies.</li>
+              <li>Guide students through hands-on activities and explain technical concepts in an approachable, interactive way; support kit setup, demonstrations and activity troubleshooting.</li>
+              <li>Contribute to project development and implementation using embedded systems and electronics concepts, with supporting technical exploration and documentation.</li>
+              <li>Support i-RoboChakra's digital presence through website updates across project, program and announcement content.</li>
+            </ul>
+            <div class="sub">
+              <div class="sub-h"><span>SELECTED INTERNSHIP BUILDS</span><span>01 / 02</span></div>
+              <div class="subgrid">
+                <article class="icard">
+                  <div class="ik">SPACE TECHNOLOGY · WEB APPLICATION</div>
+                  <h4>Interactive Satellite Tracker</h4>
+                  <p>Developed a 3D satellite-visualisation experience using Three.js and satellite.js, with CelesTrak GP catalogue data. Added satellite search by name/NORAD ID, collection filters, orbital position display, satellite details and observer pass information (AOS, peak elevation and LOS).</p>
+                  <div class="itags"><span>Three.js</span><span>satellite.js</span><span>JavaScript</span><span>TLE / SGP4</span></div>
+                  <a class="plink" href="https://satellite-tracker-eight.vercel.app/" target="_blank" rel="noopener">Live tracker ↗</a>
+                </article>
+                <article class="icard">
+                  <div class="ik">EMBEDDED IOT · INTERACTIVE LIBRARY</div>
+                  <h4>ESP32 Smart Library</h4>
+                  <p>Implemented a Wi-Fi-hosted book catalogue on an ESP32. Users search 12 books by title or author and select a title; the matching pair among 24 WS2812B LEDs lights up to indicate the shelf location. Book records are grouped into Fiction, Non-Fiction and Poetry.</p>
+                  <div class="itags"><span>ESP32 WebServer</span><span>FastLED</span><span>WS2812B</span><span>HTML / CSS / JS</span></div>
+                </article>
+              </div>
+            </div>
+          </div>
+        </article>
+        <article class="titem reveal">
+          <div class="tdot"></div>
+          <div class="tdate">Apr 2026 — Present</div>
+          <div class="tcontent">
+            <h3>Embedded Systems Developer · Team Member</h3>
+            <div class="tco">Vyom Voyage · TCET CanSat Team</div>
+            <p>Contributing to embedded-system work for a CanSat project, with exposure to sensor interfacing, onboard electronics integration and compact subsystem development under size, weight and power constraints.</p>
+          </div>
+        </article>
+        <article class="titem reveal">
+          <div class="tdot"></div>
+          <div class="tdate">May 2025 — Jan 2026</div>
+          <div class="tcontent">
+            <h3>Electrical Systems Officer (ESO)</h3>
+            <div class="tco">Mavericks Racing · TCET Formula Bharat EV Team</div>
+            <p>Worked with the EV powertrain team on accumulator architecture and electrical-system integration. Gained practical exposure to high-voltage safety, shutdown circuitry, AIRs, wiring practices, accumulator packaging and the Formula Bharat inspection workflow. Also contributed to the design and fabrication of the accumulator handcart.</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="education">
+    <span class="ghost-num" data-par="0.10">05</span>
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div><div class="eyebrow">05 / Education</div><h2>Academic <span class="accent">foundation.</span></h2></div>
+        <p>Formal engineering education backed by self-directed builds, team work and technical learning.</p>
+      </div>
+      <div class="edu reveal">
+        <div class="erow"><div class="eyear">2024 — 2028</div><div><h3>B.E. — Electronics &amp; Telecommunication Engineering</h3><p>Thakur College of Engineering and Technology · University of Mumbai</p></div><div class="egrade">9.79 <small>CGPA</small></div></div>
+        <div class="erow"><div class="eyear">2024</div><div><h3>Higher Secondary Certificate</h3><p>Pace Science Junior College · Maharashtra State Board</p></div><div class="egrade">87 <small>%</small></div></div>
+        <div class="erow"><div class="eyear">2022</div><div><h3>Secondary School Certificate</h3><p>S M Shetty High School · Maharashtra State Board</p></div><div class="egrade">93.6 <small>%</small></div></div>
+      </div>
+      <div class="certs">
+        <article class="cert reveal"><small>Coursera · June 2025</small><h4>IoT Specialization</h4><p>University of California, Irvine</p></article>
+        <article class="cert reveal d1"><small>Skill Shark Edutech · September 2025</small><h4>ESO Level 3E Certification</h4><p>Automotive electrical safety / inspection training</p></article>
+        <article class="cert reveal d2"><small>NPTEL · April 2026</small><h4>Introduction to Internet of Things</h4><p>NPTEL online course</p></article>
+        <article class="cert reveal d3"><small>Udemy · July 2026</small><h4>Master STM32 with STM32CubeIDE</h4><p>STM32 development and embedded programming</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="contact" id="contact">
+    <div class="wrap">
+      <div class="contact-main reveal">
+        <div class="eyebrow">06 / Start a conversation</div>
+        <h2>Have a good problem?<br><span>Let's build a solution.</span></h2>
+        <p>Open to embedded systems, electronics hardware, PCB design and robotics opportunities, collaborations and conversations with people who like building things.</p>
+        <div class="cactions">
+          <a class="btn btn-primary magnet" href="mailto:tirthkushwaha4@gmail.com">Email me ↗</a>
+          <a class="btn btn-ghost magnet" href="https://www.linkedin.com/in/tirth-kushwaha-874320316/" target="_blank" rel="noopener">LinkedIn ↗</a>
+          <a class="btn btn-ghost magnet" href="https://github.com/Tirthkush" target="_blank" rel="noopener">GitHub ↗</a>
+          <a class="btn btn-ghost magnet" href="Tirth_Kushwaha_Resume.pdf" download>Resume ↓</a>
+        </div>
+        <div class="cdetails">
+          <a href="mailto:tirthkushwaha4@gmail.com">tirthkushwaha4@gmail.com</a>
+          <a href="tel:+919324141373">+91 93241 41373</a>
+          <a href="https://www.linkedin.com/in/tirth-kushwaha-874320316/" target="_blank" rel="noopener">linkedin.com/in/tirth-kushwaha-874320316</a>
+          <a href="https://github.com/Tirthkush" target="_blank" rel="noopener">github.com/Tirthkush</a>
+        </div>
+      </div>
+      <footer>
+        <div>DESIGNED &amp; BUILT BY <b>TIRTH KUSHWAHA</b> · MUMBAI, INDIA</div>
+        <div>EMBEDDED SYSTEMS / PCB DESIGN / ROBOTICS · 2026</div>
+      </footer>
+    </div>
+  </section>
+</main>
+
+<button class="top" id="toTop" aria-label="Back to top">↑</button>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+  "use strict";
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isTouch = matchMedia('(hover: none), (pointer: coarse)').matches;
+  const lerp = (a,b,t)=>a+(b-a)*t;
+  const clamp = (v,a,b)=>Math.min(b,Math.max(a,v));
+
+  /* ---------- boot ---------- */
+  const boot = document.getElementById('boot');
+  const bar = boot.querySelector('.boot-bar i');
+  const pct = boot.querySelector('.pct');
+  let n = 0;
+  const tick = setInterval(()=>{
+    n = Math.min(100, n + 4 + Math.random()*12);
+    bar.style.width = n + '%';
+    pct.textContent = Math.round(n) + '%';
+    if(n >= 100){
+      clearInterval(tick);
+      setTimeout(()=>{ boot.classList.add('gone'); document.body.classList.remove('locked'); start(); }, 320);
+    }
+  }, 70);
+  document.body.classList.add('locked');
+
+  /* ---------- cursor ---------- */
+  const cur = document.getElementById('cur'), ring = document.getElementById('curRing');
+  let mx = innerWidth/2, my = innerHeight/2, rx = mx, ry = my;
+  if(!isTouch){
+    addEventListener('mousemove', e=>{ mx = e.clientX; my = e.clientY; cur.style.opacity = 1; ring.style.opacity = 1; });
+    addEventListener('mouseleave', ()=>{ cur.style.opacity = 0; ring.style.opacity = 0; });
+    document.querySelectorAll('a,button,.project,.tool,.cert,.icard').forEach(el=>{
+      el.addEventListener('mouseenter', ()=>ring.classList.add('big'));
+      el.addEventListener('mouseleave', ()=>ring.classList.remove('big'));
+    });
+  }
+
+  /* ---------- scroll state ---------- */
+  const nav = document.getElementById('nav');
+  const prog = document.getElementById('progress');
+  const topBtn = document.getElementById('toTop');
+  const chip = document.getElementById('chip');
+  const strip1 = document.getElementById('strip1');
+  let scrollY = 0, lastScrollY = 0, vel = 0, targetVel = 0;
+
+  addEventListener('scroll', ()=>{
+    scrollY = window.scrollY;
+    const h = document.documentElement.scrollHeight - innerHeight;
+    const p = h > 0 ? scrollY / h : 0;
+    prog.style.width = (p*100) + '%';
+    nav.classList.toggle('scrolled', scrollY > 40);
+    topBtn.classList.toggle('show', scrollY > 700);
+    targetVel = clamp((scrollY - lastScrollY) * 0.09, -14, 14);
+    lastScrollY = scrollY;
+  }, {passive:true});
+  topBtn.addEventListener('click', ()=>scrollTo({top:0,behavior:'smooth'}));
+
+  /* ---------- nav active + mobile menu ---------- */
+  const links = [...document.querySelectorAll('.nav-links a')];
+  const secs = links.map(a=>document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  const ioNav = new IntersectionObserver(es=>{
+    es.forEach(e=>{
+      if(e.isIntersecting){
+        links.forEach(l=>l.classList.toggle('active', l.getAttribute('href') === '#'+e.target.id));
+      }
+    });
+  }, {rootMargin:'-45% 0px -50% 0px'});
+  secs.forEach(s=>ioNav.observe(s));
+
+  const menu = document.getElementById('menu');
+  const openBtn = document.getElementById('menuOpen');
+  document.getElementById('menuClose').addEventListener('click', ()=>menu.classList.remove('open'));
+  openBtn.addEventListener('click', ()=>menu.classList.add('open'));
+  menu.querySelectorAll('a').forEach((a,i)=>{
+    a.style.transitionDelay = (0.05 + i*0.05) + 's';
+    a.addEventListener('click', ()=>menu.classList.remove('open'));
+  });
+
+  /* ---------- reveal ---------- */
+  const io = new IntersectionObserver(es=>{
+    es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, {threshold:.14, rootMargin:'0px 0px -8% 0px'});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+  /* ---------- counters ---------- */
+  const counters = document.querySelectorAll('[data-count]');
+  const ioC = new IntersectionObserver(es=>{
+    es.forEach(e=>{
+      if(!e.isIntersecting) return;
+      const el = e.target, end = parseFloat(el.dataset.count), dec = +(el.dataset.dec||0),
+            suffix = el.dataset.suffix||'', pad = el.dataset.pad ? +el.dataset.pad : 0;
+      const t0 = performance.now(), dur = 1400;
+      const step = now=>{
+        const p = clamp((now-t0)/dur, 0, 1), eased = 1 - Math.pow(1-p, 3);
+        let v = (end*eased).toFixed(dec);
+        if(pad) v = String(Math.round(end*eased)).padStart(pad,'0');
+        el.innerHTML = v + (suffix ? '<sup>'+suffix+'</sup>' : '');
+        if(p<1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+      ioC.unobserve(el);
+    });
+  }, {threshold:.6});
+  counters.forEach(c=>ioC.observe(c));
+
+  /* ---------- hero letters ---------- */
+  const heroTitle = document.getElementById('heroTitle');
+  [...heroTitle.querySelectorAll('.line')].forEach((line, li)=>{
+    const text = line.textContent;
+    line.textContent = '';
+    [...text].forEach((ch, i)=>{
+      const s = document.createElement('span');
+      s.className = 'ch';
+      s.textContent = ch;
+      s.style.transitionDelay = (li*0.06 + i*0.035) + 's';
+      line.appendChild(s);
+    });
+  });
+  const chars = [...heroTitle.querySelectorAll('.ch')];
+  let heroMouseX = 0, heroMouseY = 0, heroReady = false;
+  heroTitle.addEventListener('mousemove', e=>{
+    const b = heroTitle.getBoundingClientRect();
+    heroMouseX = (e.clientX - b.left)/b.width - .5;
+    heroMouseY = (e.clientY - b.top)/b.height - .5;
+  });
+  heroTitle.addEventListener('mouseleave', ()=>{ heroMouseX = 0; heroMouseY = 0; });
+
+  /* ---------- magnetic buttons ---------- */
+  document.querySelectorAll('.magnet').forEach(el=>{
+    el.addEventListener('mousemove', e=>{
+      const b = el.getBoundingClientRect();
+      const x = (e.clientX - b.left - b.width/2)/b.width;
+      const y = (e.clientY - b.top - b.height/2)/b.height;
+      el.style.transform = `translate(${x*9}px,${y*7}px)`;
+    });
+    el.addEventListener('mouseleave', ()=>{ el.style.transform = ''; });
+  });
+
+  /* ---------- project tilt + spotlight ---------- */
+  document.querySelectorAll('.project').forEach(card=>{
+    card.addEventListener('mousemove', e=>{
+      const b = card.getBoundingClientRect();
+      const px = (e.clientX - b.left)/b.width, py = (e.clientY - b.top)/b.height;
+      card.style.setProperty('--mx', (px*100)+'%');
+      card.style.setProperty('--my', (py*100)+'%');
+      if(reduce) return;
+      card.style.transform = `rotateY(${(px-.5)*9}deg) rotateX(${-(py-.5)*9}deg) translateZ(14px)`;
+    });
+    card.addEventListener('mouseleave', ()=>{ card.style.transform = ''; });
+  });
+
+  /* ---------- ghost parallax ---------- */
+  const ghosts = [...document.querySelectorAll('[data-par]')];
+  const heroLeft = document.querySelector('.hero-left');
+
+  /* ---------- strip skew on scroll velocity ---------- */
+  const stripEl = document.querySelector('.strip');
+
+  /* ---------- three.js scene ---------- */
+  let scene3 = null;
+  function initScene(){
+    const canvas = document.getElementById('gl');
+    if(!window.THREE || !canvas) return;
+    let renderer;
+    try{
+      renderer = new THREE.WebGLRenderer({canvas, alpha:true, antialias:true, powerPreference:'high-performance'});
+    }catch(err){ return; }
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+    renderer.setSize(innerWidth, innerHeight, false);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(55, innerWidth/innerHeight, .1, 220);
+    camera.position.set(0, 0, 9.5);
+    const root = new THREE.Group();
+    scene.add(root);
+
+    const acid = 0xc8f169, blue = 0x90c8ff, orange = 0xff875e;
+
+    const core = new THREE.LineSegments(
+      new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(2.15, 1)),
+      new THREE.LineBasicMaterial({color:acid, transparent:true, opacity:.34})
+    );
+    root.add(core);
+
+    const knot = new THREE.LineSegments(
+      new THREE.EdgesGeometry(new THREE.TorusKnotGeometry(1.22, .34, 96, 10)),
+      new THREE.LineBasicMaterial({color:blue, transparent:true, opacity:.22})
+    );
+    root.add(knot);
+
+    const inner = new THREE.Mesh(
+      new THREE.IcosahedronGeometry(.85, 0),
+      new THREE.MeshBasicMaterial({color:acid, transparent:true, opacity:.05, wireframe:true})
+    );
+    root.add(inner);
+
+    const rings = [];
+    for(let i=0;i<4;i++){
+      const geo = new THREE.RingGeometry(2.85 + i*.62, 2.87 + i*.62, 160);
+      const mat = new THREE.MeshBasicMaterial({
+        color: i%2 ? blue : acid, transparent:true, opacity:.16, side:THREE.DoubleSide, depthWrite:false
+      });
+      const m = new THREE.Mesh(geo, mat);
+      m.rotation.x = Math.PI/2.1 + i*.10;
+      m.rotation.y = i*.55;
+      rings.push(m);
+      root.add(m);
+    }
+
+    const N = 1500;
+    const pos = new Float32Array(N*3), colArr = new Float32Array(N*3);
+    const cA = new THREE.Color(acid), cB = new THREE.Color(blue), cC = new THREE.Color(orange), tmp = new THREE.Color();
+    for(let i=0;i<N;i++){
+      const r = 5 + Math.pow(Math.random(), .6) * 16;
+      const th = Math.random()*Math.PI*2, ph = Math.acos(2*Math.random()-1);
+      pos[i*3]   = r*Math.sin(ph)*Math.cos(th);
+      pos[i*3+1] = r*Math.cos(ph)*0.7;
+      pos[i*3+2] = r*Math.sin(ph)*Math.sin(th);
+      const k = Math.random();
+      tmp.copy(k < .72 ? cA : (k < .94 ? cB : cC)).multiplyScalar(.5 + Math.random()*.7);
+      colArr[i*3] = tmp.r; colArr[i*3+1] = tmp.g; colArr[i*3+2] = tmp.b;
+    }
+    const pg = new THREE.BufferGeometry();
+    pg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    pg.setAttribute('color', new THREE.BufferAttribute(colArr, 3));
+    const points = new THREE.Points(pg, new THREE.PointsMaterial({
+      size:.055, vertexColors:true, transparent:true, opacity:.85, depthWrite:false, blending:THREE.AdditiveBlending, sizeAttenuation:true
+    }));
+    scene.add(points);
+
+    let tx = 0, ty = 0, cx = 0, cy = 0;
+    addEventListener('mousemove', e=>{
+      tx = (e.clientX/innerWidth - .5) * .8;
+      ty = (e.clientY/innerHeight - .5) * .6;
+    }, {passive:true});
+
+    function resize(){
+      camera.aspect = innerWidth/innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(innerWidth, innerHeight, false);
+      renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+    }
+    addEventListener('resize', resize);
+
+    let raf = 0, t = 0, last = performance.now();
+    let running = true;
+    document.addEventListener('visibilitychange', ()=>{ running = !document.hidden; if(running) loop(performance.now()); });
+
+    function loop(now){
+      if(!running) return;
+      raf = requestAnimationFrame(loop);
+      const dt = Math.min((now - last)/1000, .05);
+      last = now;
+      t += dt * (reduce ? .2 : 1);
+
+      cx = lerp(cx, tx, .05);
+      cy = lerp(cy, ty, .05);
+
+      const p = clamp(scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight), 0, 1);
+
+      root.rotation.y = t*.14 + cx*.7;
+      root.rotation.x = Math.sin(t*.22)*.14 + cy*.5;
+      root.rotation.z = p*1.1;
+
+      core.rotation.y = t*.30;
+      core.rotation.x = -t*.16;
+      knot.rotation.x = t*.34;
+      knot.rotation.y = -t*.22;
+      inner.rotation.y = -t*.6;
+      inner.rotation.z = t*.35;
+
+      rings.forEach((r,i)=>{
+        r.rotation.z = t*(.10 + i*.055) * (i%2 ? -1 : 1);
+        r.material.opacity = .10 + Math.sin(t*.9 + i)*.07;
+      });
+
+      points.rotation.y = t*.025 + cx*.15;
+      points.rotation.x = cy*.12;
+
+      camera.position.x = lerp(camera.position.x, cx*0.9, .06);
+      camera.position.y = lerp(camera.position.y, -cy*0.7 - p*1.9, .06);
+      camera.position.z = 9.5 + p*7.5;
+      camera.lookAt(0, -p*1.1, 0);
+
+      renderer.render(scene, camera);
+    }
+    raf = requestAnimationFrame(loop);
+    scene3 = {renderer, scene, camera, root};
+    addEventListener('resize', ()=>{ if(!running) loop(performance.now()); });
+  }
+  initScene();
+
+  /* ---------- main rAF: cursor, chip, parallax ---------- */
+  let chipRX = -16, chipRY = 24, spin = 0;
+  function frame(now){
+    requestAnimationFrame(frame);
+    rx = lerp(rx, mx, .18); ry = lerp(ry, my, .18);
+    if(!isTouch){
+      cur.style.transform = `translate(${mx}px,${my}px) translate(-50%,-50%)`;
+      ring.style.transform = `translate(${rx}px,${ry}px) translate(-50%,-50%)`;
+    }
+
+    vel = lerp(vel, targetVel, .08);
+    targetVel = lerp(targetVel, 0, .08);
+
+    if(chip){
+      spin = (spin + (reduce ? .05 : .5) + Math.abs(vel)*0.5) % 360;
+      const rotY = spin + heroMouseX*46;
+      const rotX = chipRX + heroMouseY*34;
+      const rotZ = Math.sin(now*.0004)*4 + vel*0.5;
+      chip.style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg) rotateZ(${rotZ}deg)`;
+    }
+
+    if(strip1){
+      strip1.style.transform = `translateX(${Math.sin(now*.0002)*22 - 0}px) skewX(${vel*0.5}deg)`;
+    }
+
+    heroes(now);
+
+    // ghost parallax
+    const vh = innerHeight;
+    ghosts.forEach(g=>{
+      const r = g.getBoundingClientRect();
+      if(r.bottom < -200 || r.top > vh + 200) return;
+      const off = (r.top - vh*0.5) * -parseFloat(g.dataset.par);
+      g.style.transform = `translateY(${off}px)`;
+    });
+  }
+
+  function heroes(now){
+    const vh = innerHeight;
+    if(!heroLeft) return;
+    const y = scrollY;
+    if(y < vh*1.3){
+      heroLeft.style.transform = `translateY(${y*-0.16}px)`;
+      heroLeft.style.opacity = String(clamp(1 - y/(vh*.9), 0, 1));
+      const stage = document.getElementById('stage');
+      if(stage){ stage.style.transform = `translateY(${y*0.10}px)`; }
+    }
+    // letters fan under mouse
+    if(!heroReady) return;
+    for(let i=0;i<chars.length;i++){
+      const c = chars[i];
+      const dx = i/(chars.length-1) - .5;
+      const z = (heroMouseX*dx*70);
+      const ry = (heroMouseX*dx*30);
+      const rxL = (-heroMouseY*26);
+      c.style.transform = `translateZ(${z.toFixed(1)}px) rotateY(${ry.toFixed(1)}deg) rotateX(${rxL.toFixed(1)}deg)`;
+    }
+  }
+
+  let started = false;
+  function start(){
+    if(started) return;
+    started = true;
+    heroTitle.classList.add('glitch');
+    chars.forEach(c=>{ c.style.opacity = 0; });
+    chars.forEach((c,i)=>{
+      setTimeout(()=>{ c.style.opacity = 1; }, 80 + i*36);
+    });
+    setTimeout(()=>{ heroReady = true; }, 80 + chars.length*36 + 420);
+    requestAnimationFrame(frame);
+  }
+
+  /* if boot is skipped by reduced motion, still start */
+  if(reduce){
+    setTimeout(()=>{ boot.classList.add('gone'); start(); }, 200);
+  }
+})();
+</script>
+</body>
+</html>
